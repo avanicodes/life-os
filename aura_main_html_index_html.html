@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#050507" />
+  <title>aura — Personal Goals & Life OS</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,600&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Cormorant Garamond', 'serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Custom Glassmorphic Styles -->
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="min-h-screen relative pb-32">
+
+  <!-- Ambient Gradient Mesh Background -->
+  <div class="ambient-orb w-[420px] h-[420px] bg-fuchsia-600/60 top-[-120px] left-[-100px]"></div>
+  <div class="ambient-orb w-[460px] h-[460px] bg-indigo-500/55 top-[20%] right-[-140px]" style="animation-delay: -6s;"></div>
+  <div class="ambient-orb w-[380px] h-[380px] bg-teal-500/45 bottom-[8%] left-[12%]" style="animation-delay: -11s;"></div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 -translate-y-2">
+    <div class="glass-pill px-4 py-2 rounded-full flex items-center gap-2 text-xs font-medium text-white">
+      <span class="w-1.5 h-1.5 rounded-full bg-pink-400"></span>
+      <span id="toast-text">Saved</span>
+    </div>
+  </div>
+
+  <!-- Main Shell (Laptop-Friendly Max Width) -->
+  <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-8 pt-6 sm:pt-10 space-y-6">
+
+    <!-- Top Header -->
+    <header class="flex items-center justify-between">
+      <div>
+        <p id="date-label" class="text-[11px] font-mono uppercase tracking-[0.2em] text-zinc-400">Dec 17 • Thursday</p>
+        <h1 class="font-serif text-3xl sm:text-4xl font-medium tracking-tight text-white mt-0.5">
+          aura<span class="italic text-pink-300">.</span>
+        </h1>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="sound-btn" onclick="toggleSound(event)" class="tactile glass px-3.5 py-2 rounded-full flex items-center gap-2 text-xs text-zinc-200">
+          <svg id="sound-icon" class="w-3.5 h-3.5 text-pink-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/>
+          </svg>
+          <span class="hidden sm:inline">Sound</span>
+        </button>
+
+        <button onclick="openAddModal(event)" class="tactile glass px-4 py-2 rounded-full flex items-center gap-1.5 text-xs font-medium text-white bg-white/10 hover:bg-white/15">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+          Add Goal
+        </button>
+      </div>
+    </header>
+
+    <!-- VIEW 1: OVERVIEW -->
+    <main id="view-overview" class="space-y-6">
+      <section class="glass rounded-[32px] p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-6 relative overflow-hidden">
+        <div class="text-center sm:text-left space-y-2 z-10">
+          <p class="text-[11px] font-mono uppercase tracking-[0.2em] text-zinc-400">Daily Resonance</p>
+          <h2 class="font-serif italic text-3xl sm:text-5xl text-white leading-tight">
+            Softly, steadily,<br/><span class="not-italic font-normal bg-clip-text text-transparent bg-gradient-to-r from-pink-200 via-purple-200 to-sky-200">into balance.</span>
+          </h2>
+          <p id="hero-summary" class="text-xs sm:text-sm text-zinc-400 max-w-sm">Tap the orb for a mindful pulse chime & check your daily alignment.</p>
+        </div>
+
+        <button onclick="pulseOrb(event)" class="tactile w-36 h-36 sm:w-44 sm:h-44 rounded-full hero-orb flex flex-col items-center justify-center shrink-0 focus:outline-none">
+          <span id="overall-pct" class="font-mono text-3xl sm:text-4xl font-medium text-white drop-shadow-md">0%</span>
+          <span class="text-[10px] uppercase tracking-[0.2em] text-white/85 mt-1">aligned</span>
+        </button>
+      </section>
+
+      <!-- Mini Bento Pillars -->
+      <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <button onclick="switchTab('cycle', event)" class="tactile glass rounded-[24px] p-4 sm:p-5 text-left space-y-3 bg-gradient-to-br from-pink-500/20 to-transparent border-pink-400/20">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-mono uppercase tracking-wider text-pink-200">Cycle</span>
+            <span class="w-2 h-2 rounded-full bg-pink-400 animate-pulse"></span>
+          </div>
+          <div>
+            <div class="font-mono text-2xl sm:text-3xl text-white" id="mini-cycle">Late 33d</div>
+            <p class="text-[11px] text-zinc-400 mt-0.5">Last: Oct 17 • PMS & mild pain</p>
+          </div>
+        </button>
+
+        <button onclick="switchTab('grind', event)" class="tactile glass rounded-[24px] p-4 sm:p-5 text-left space-y-3 bg-gradient-to-br from-violet-500/20 to-transparent border-violet-400/20">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-mono uppercase tracking-wider text-violet-200">LeetCode</span>
+            <span class="w-2 h-2 rounded-full bg-violet-400"></span>
+          </div>
+          <div>
+            <div class="font-mono text-2xl sm:text-3xl text-white" id="mini-lc">12</div>
+            <p class="text-[11px] text-zinc-400 mt-0.5">Problems solved</p>
+          </div>
+        </button>
+
+        <button onclick="switchTab('wellness', event)" class="tactile glass rounded-[24px] p-4 sm:p-5 text-left space-y-3 bg-gradient-to-br from-sky-500/20 to-transparent border-sky-400/20">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-mono uppercase tracking-wider text-sky-200">Hydration</span>
+            <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+          </div>
+          <div>
+            <div class="font-mono text-2xl sm:text-3xl text-white"><span id="mini-water">5</span>/8</div>
+            <p class="text-[11px] text-zinc-400 mt-0.5">Glasses today</p>
+          </div>
+        </button>
+
+        <button onclick="switchTab('vision', event)" class="tactile glass rounded-[24px] p-4 sm:p-5 text-left space-y-3 bg-gradient-to-br from-amber-500/20 to-transparent border-amber-400/20">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-mono uppercase tracking-wider text-amber-200">Vision 2027</span>
+            <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+          </div>
+          <div>
+            <div class="font-mono text-2xl sm:text-3xl text-white" id="mini-vision">4</div>
+            <p class="text-[11px] text-zinc-400 mt-0.5">Pinned vision pics</p>
+          </div>
+        </button>
+      </section>
+
+      <!-- Daily Rituals Quick List -->
+      <section class="glass rounded-[28px] p-5 sm:p-6 space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="font-serif text-2xl text-white">Today's Soft Focus</h3>
+          <span class="text-[11px] font-mono text-zinc-400" id="daily-count">0/0 done</span>
+        </div>
+        <div id="overview-tasks" class="space-y-2.5"></div>
+      </section>
+    </main>
+
+    <!-- VIEW 2: GRIND -->
+    <main id="view-grind" class="hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <!-- College -->
+        <div class="glass rounded-[28px] p-5 space-y-4 bg-gradient-to-br from-indigo-500/18 to-transparent border-indigo-400/20">
+          <div class="flex items-center justify-between">
+            <h3 class="font-serif text-2xl text-white">College</h3>
+            <div class="flex items-center gap-1.5">
+              <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-indigo-400/20 text-indigo-200">Sem 4</span>
+              <button onclick="openAddModal(event, 'college')" class="tactile w-6 h-6 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center text-xs">+</button>
+            </div>
+          </div>
+          <div id="list-college" class="space-y-2.5"></div>
+        </div>
+
+        <!-- LeetCode -->
+        <div class="glass rounded-[28px] p-5 space-y-4 bg-gradient-to-br from-violet-500/18 to-transparent border-violet-400/20">
+          <div class="flex items-center justify-between">
+            <h3 class="font-serif text-2xl text-white">LeetCode</h3>
+            <div class="flex items-center gap-1.5">
+              <button onclick="incrementLeetCode(event)" class="tactile text-[11px] font-mono px-2.5 py-1 rounded-full bg-violet-400/25 text-violet-100 hover:bg-violet-400/35">+1 Solved</button>
+              <button onclick="openAddModal(event, 'leetcode')" class="tactile w-6 h-6 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center text-xs">+</button>
+            </div>
+          </div>
+
+          <div class="flex gap-1.5">
+            <input id="lc-username" type="text" placeholder="LeetCode username" class="flex-1 min-w-0 px-3 py-1.5 rounded-xl bg-black/40 border border-white/10 text-xs text-white focus:outline-none focus:border-violet-400/60" />
+            <button onclick="syncLeetCode(event)" class="tactile px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-[11px] font-medium text-white shrink-0">Sync</button>
+          </div>
+          <p id="lc-status" class="text-[10px] font-mono text-zinc-400">Live count & 12-week heatmap</p>
+
+          <div class="p-2.5 rounded-2xl bg-black/30 border border-white/5">
+            <div id="lc-heatmap" class="grid grid-cols-12 gap-1"></div>
+          </div>
+
+          <div class="flex items-baseline gap-2">
+            <span id="grind-lc-count" class="font-mono text-3xl text-white">12</span>
+            <span class="text-xs text-zinc-400">solved • BS & DP focus</span>
+          </div>
+          <div id="list-leetcode" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Projects -->
+        <div class="glass rounded-[28px] p-5 space-y-4 bg-gradient-to-br from-fuchsia-500/18 to-transparent border-fuchsia-400/20">
+          <div class="flex items-center justify-between">
+            <h3 class="font-serif text-2xl text-white">Projects</h3>
+            <div class="flex items-center gap-1.5">
+              <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-fuchsia-400/20 text-fuchsia-200">Flagship</span>
+              <button onclick="openAddModal(event, 'projects')" class="tactile w-6 h-6 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center text-xs">+</button>
+            </div>
+          </div>
+          <div id="list-projects" class="space-y-2.5"></div>
+        </div>
+      </div>
+    </main>
+
+    <!-- VIEW 3: WELLNESS -->
+    <main id="view-wellness" class="hidden space-y-5">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Cycle Mini Card -->
+        <div class="glass rounded-[28px] p-6 space-y-4 bg-gradient-to-br from-pink-500/22 via-rose-500/10 to-transparent border-pink-400/25">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-[10px] font-mono uppercase tracking-[0.2em] text-pink-200">Cycle Sync</p>
+              <h3 class="font-serif text-3xl text-white mt-0.5">Day <span id="cycle-day">14</span></h3>
+            </div>
+            <div class="flex gap-1.5">
+              <button onclick="changeCycleDay(-1, event)" class="tactile w-8 h-8 rounded-full bg-white/10 text-white flex items-center justify-center text-sm">−</button>
+              <button onclick="changeCycleDay(1, event)" class="tactile w-8 h-8 rounded-full bg-white/10 text-white flex items-center justify-center text-sm">+</button>
+            </div>
+          </div>
+          <p id="cycle-phase-note" class="text-xs text-pink-100/80">Ovulatory phase • Great day for strength PRs & deep coding.</p>
+          <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden">
+            <div id="cycle-bar" class="h-full rounded-full bg-gradient-to-r from-rose-400 via-pink-400 to-fuchsia-400 transition-all duration-500" style="width: 50%"></div>
+          </div>
+        </div>
+
+        <!-- Hydration & Animated Water Glass -->
+        <div class="glass rounded-[28px] p-6 flex items-center justify-between gap-4 bg-gradient-to-br from-sky-500/20 to-transparent border-sky-400/25">
+          <div class="space-y-3 flex-1">
+            <div>
+              <p class="text-[10px] font-mono uppercase tracking-[0.2em] text-sky-200">Hydration</p>
+              <h3 class="font-serif text-3xl text-white mt-0.5"><span id="water-count">5</span> / 8 <span class="text-lg text-zinc-400">glasses</span></h3>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="addWater(-1, event)" class="tactile px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-xs text-white">−1</button>
+              <button onclick="addWater(1, event)" class="tactile px-4 py-1.5 rounded-full bg-sky-400/30 hover:bg-sky-400/45 text-xs font-medium text-sky-100">+1 Glass</button>
+            </div>
+          </div>
+
+          <div class="relative w-20 h-24 shrink-0 flex items-center justify-center">
+            <svg viewBox="0 0 80 100" class="w-20 h-24 drop-shadow-[0_0_16px_rgba(56,189,248,0.35)]">
+              <defs>
+                <clipPath id="glass-clip">
+                  <path d="M14 14 L66 14 L58 88 Q57 92 52 92 L28 92 Q23 92 22 88 Z" />
+                </clipPath>
+                <linearGradient id="water-grad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#7dd3fc" />
+                  <stop offset="100%" stop-color="#0284c7" />
+                </linearGradient>
+              </defs>
+              <path d="M14 14 L66 14 L58 88 Q57 92 52 92 L28 92 Q23 92 22 88 Z" fill="rgba(255,255,255,0.06)" />
+              <g clip-path="url(#glass-clip)">
+                <g id="water-level-group" style="transform: translateY(38px); transition: transform 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);">
+                  <path class="water-wave-anim" d="M-80 6 Q-60 0 -40 6 T0 6 T40 6 T80 6 T120 6 T160 6 V110 H-80 Z" fill="url(#water-grad)" opacity="0.92" />
+                  <circle cx="30" cy="24" r="2.2" fill="rgba(255,255,255,0.65)" />
+                  <circle cx="50" cy="40" r="1.6" fill="rgba(255,255,255,0.5)" />
+                </g>
+              </g>
+              <path d="M14 14 L66 14 L58 88 Q57 92 52 92 L28 92 Q23 92 22 88 Z" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="2.5" />
+              <line x1="22" y1="22" x2="27" y2="76" stroke="rgba(255,255,255,0.3)" stroke-width="2" stroke-linecap="round" />
+            </svg>
+          </div>
+        </div>
+
+        <!-- Gym -->
+        <div class="glass rounded-[28px] p-5 space-y-3 bg-gradient-to-br from-amber-500/15 to-transparent border-amber-400/20">
+          <div class="flex items-center justify-between">
+            <h3 class="font-serif text-2xl text-white">Gym & Movement</h3>
+            <button onclick="openAddModal(event, 'gym')" class="tactile w-6 h-6 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center text-xs">+</button>
+          </div>
+          <div id="list-gym" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Self-Care -->
+        <div class="glass rounded-[28px] p-5 space-y-3 bg-gradient-to-br from-emerald-500/15 to-transparent border-emerald-400/20">
+          <div class="flex items-center justify-between">
+            <h3 class="font-serif text-2xl text-white">Self-Care</h3>
+            <button onclick="openAddModal(event, 'selfcare')" class="tactile w-6 h-6 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center text-xs">+</button>
+          </div>
+          <div id="list-selfcare" class="space-y-2.5"></div>
+        </div>
+      </div>
+    </main>
+
+    <!-- VIEW 4: JOY -->
+    <main id="view-joy" class="hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="glass rounded-[28px] p-5 space-y-3 bg-gradient-to-br from-teal-500/18 to-transparent border-teal-400/20">
+          <div class="flex items-center justify-between">
+            <h3 class="font-serif text-2xl text-white">Travel</h3>
+            <button onclick="openAddModal(event, 'travel')" class="tactile w-6 h-6 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center text-xs">+</button>
+          </div>
+          <div id="list-travel" class="space-y-2.5"></div>
+        </div>
+        <div class="glass rounded-[28px] p-5 space-y-3 bg-gradient-to-br from-purple-500/18 to-transparent border-purple-400/20">
+          <div class="flex items-center justify-between">
+            <h3 class="font-serif text-2xl text-white">Movies</h3>
+            <div class="flex items-center gap-1.5">
+              <span class="text-[10px] text-zinc-400 font-mono">Tap pill</span>
+              <button onclick="openAddModal(event, 'movies')" class="tactile w-6 h-6 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center text-xs">+</button>
+            </div>
+          </div>
+          <div id="list-movies" class="space-y-2.5"></div>
+        </div>
+        <div class="glass rounded-[28px] p-5 space-y-3 bg-gradient-to-br from-amber-500/18 to-transparent border-amber-400/20">
+          <div class="flex items-center justify-between">
+            <h3 class="font-serif text-2xl text-white">Books</h3>
+            <div class="flex items-center gap-1.5">
+              <span class="text-[10px] text-zinc-400 font-mono">Tap pill</span>
+              <button onclick="openAddModal(event, 'books')" class="tactile w-6 h-6 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center text-xs">+</button>
+            </div>
+          </div>
+          <div id="list-books" class="space-y-2.5"></div>
+        </div>
+      </div>
+    </main>
+
+    <!-- VIEW 5: VISION 2027 -->
+    <main id="view-vision" class="hidden space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <p class="text-[10px] font-mono uppercase tracking-[0.2em] text-amber-200/80">Manifest & Link</p>
+          <h2 class="font-serif italic text-3xl sm:text-4xl text-white">2027 Vision Board</h2>
+          <p class="text-xs text-zinc-400 mt-0.5">Tap any pinned photo to jump straight to its connected goal.</p>
+        </div>
+        <button onclick="openVisionModal(event)" class="tactile glass px-4 py-2 rounded-full text-xs font-medium text-white bg-white/10 hover:bg-white/15 flex items-center gap-1.5 self-start sm:self-auto">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+          Add Vision Pic
+        </button>
+      </div>
+
+      <div id="vision-grid" class="relative w-full min-h-[520px] rounded-[32px] glass p-4 sm:p-8 flex flex-wrap items-start justify-center gap-6 sm:gap-4 overflow-hidden"></div>
+    </main>
+
+    <!-- VIEW 6: CYCLE TRACKER -->
+    <main id="view-cycle" class="hidden space-y-5">
+      <div class="glass rounded-[32px] p-6 sm:p-8 bg-gradient-to-br from-pink-500/20 via-purple-500/15 to-transparent border-pink-400/25 relative overflow-hidden">
+        <div class="flex flex-col md:flex-row items-center justify-between gap-8">
+          <div class="space-y-3 text-center md:text-left max-w-md z-10">
+            <p class="text-[10px] font-mono uppercase tracking-[0.2em] text-pink-200">Period Tracker & Care</p>
+            <h2 class="font-serif italic text-3xl sm:text-4xl text-white leading-tight">
+              Be gentle with yourself today.
+            </h2>
+            <p class="text-xs sm:text-sm text-zinc-300 leading-relaxed">
+              Your last period started <strong class="text-pink-200">Oct 17, 2026</strong>. You are currently <strong class="text-white font-mono" id="cycle-late-badge">33 days past expected</strong> (Day <span id="cycle-total-days">61</span> of cycle).
+            </p>
+            <div class="flex flex-wrap justify-center md:justify-start gap-2 pt-1">
+              <span class="px-3 py-1 rounded-full text-[11px] font-medium bg-pink-400/20 text-pink-100 border border-pink-300/30">PMS Active</span>
+              <span class="px-3 py-1 rounded-full text-[11px] font-medium bg-rose-400/20 text-rose-100 border border-rose-300/30">Mild Cramps</span>
+              <span class="px-3 py-1 rounded-full text-[11px] font-medium bg-purple-400/20 text-purple-100 border border-purple-300/30">Warm Compress</span>
+            </div>
+            <div class="pt-2 flex flex-wrap justify-center md:justify-start gap-2">
+              <button onclick="logPeriodStartedToday(event)" class="tactile px-4 py-2 rounded-full bg-gradient-to-r from-pink-400 to-rose-400 text-black text-xs font-semibold shadow-lg">Mark Period Started Today</button>
+              <button onclick="toggleBreathingGuide(event)" class="tactile px-4 py-2 rounded-full glass text-xs text-pink-100 border border-pink-300/30">Guided Breath</button>
+            </div>
+          </div>
+
+          <div class="relative w-44 h-44 sm:w-52 sm:h-52 flex items-center justify-center shrink-0">
+            <div class="calm-ring absolute inset-0 rounded-full border border-pink-300/40"></div>
+            <div class="calm-ring absolute inset-3 rounded-full border border-purple-300/35" style="animation-delay: 2s;"></div>
+            <div class="calm-orb relative w-32 h-32 sm:w-36 sm:h-36 rounded-full flex flex-col items-center justify-center text-center px-3">
+              <span id="breath-phase" class="font-serif italic text-xl text-white drop-shadow">Inhale</span>
+              <span id="breath-timer" class="text-[10px] font-mono text-white/90 mt-0.5 tracking-widest">4s • CALM</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="glass rounded-[28px] p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-serif text-2xl text-white">Today's Symptoms</h3>
+            <span class="text-[10px] font-mono text-zinc-400">Tap to toggle</span>
+          </div>
+          <div id="symptom-pills" class="flex flex-wrap gap-2"></div>
+
+          <div class="pt-2 space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-zinc-300">Cramp / Pain Level</span>
+              <span id="pain-label" class="font-mono text-pink-200">3 / 10 (Mild)</span>
+            </div>
+            <input id="pain-slider" type="range" min="0" max="10" value="3" oninput="updatePainLevel(this.value)" class="w-full accent-pink-400 cursor-pointer" />
+          </div>
+        </div>
+
+        <div class="glass rounded-[28px] p-5 space-y-3 bg-gradient-to-br from-purple-500/15 to-transparent border-purple-400/20">
+          <div class="flex items-center justify-between">
+            <h3 class="font-serif text-2xl text-white">Comfort & Relief Rituals</h3>
+            <button onclick="openAddModal(event, 'cyclecare')" class="tactile w-6 h-6 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center text-xs">+</button>
+          </div>
+          <div id="list-cyclecare" class="space-y-2.5"></div>
+          <p class="text-[10px] text-zinc-400 pt-1 leading-relaxed">
+            Note: Exam stress & sleep shifts can delay cycles. If it stays overdue or pain worsens, consider checking in with a gynecologist.
+          </p>
+        </div>
+      </div>
+    </main>
+
+  </div>
+
+  <!-- FLOATING BOTTOM PILL DOCK -->
+  <nav class="fixed bottom-5 left-1/2 -translate-x-1/2 z-40">
+    <div class="glass-pill rounded-full p-1.5 flex items-center gap-1 overflow-x-auto max-w-[95vw]">
+      <button data-tab="overview" onclick="switchTab('overview', event)" class="nav-btn tactile px-3 sm:px-4 py-2.5 rounded-full text-xs font-medium transition-all bg-white text-black shadow-lg">Overview</button>
+      <button data-tab="grind" onclick="switchTab('grind', event)" class="nav-btn tactile px-3 sm:px-4 py-2.5 rounded-full text-xs font-medium transition-all text-zinc-300 hover:text-white">Grind</button>
+      <button data-tab="wellness" onclick="switchTab('wellness', event)" class="nav-btn tactile px-3 sm:px-4 py-2.5 rounded-full text-xs font-medium transition-all text-zinc-300 hover:text-white">Wellness</button>
+      <button data-tab="cycle" onclick="switchTab('cycle', event)" class="nav-btn tactile px-3 sm:px-4 py-2.5 rounded-full text-xs font-medium transition-all text-zinc-300 hover:text-white">Cycle</button>
+      <button data-tab="joy" onclick="switchTab('joy', event)" class="nav-btn tactile px-3 sm:px-4 py-2.5 rounded-full text-xs font-medium transition-all text-zinc-300 hover:text-white">Joy</button>
+      <button data-tab="vision" onclick="switchTab('vision', event)" class="nav-btn tactile px-3 sm:px-4 py-2.5 rounded-full text-xs font-medium transition-all text-zinc-300 hover:text-white">Vision</button>
+    </div>
+  </nav>
+
+  <!-- ADD GOAL / MEDIA MODAL -->
+  <div id="add-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-md p-4">
+    <div class="glass w-full max-w-sm rounded-[28px] p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-serif text-2xl text-white">Add Goal or Item</h3>
+        <button onclick="closeAddModal()" class="text-zinc-400 hover:text-white text-sm">✕</button>
+      </div>
+      <div class="space-y-3">
+        <input id="new-title" type="text" placeholder="e.g. Interstellar, Atomic Habits, LC 1283" class="w-full px-4 py-2.5 rounded-2xl bg-black/40 border border-white/15 text-sm text-white focus:outline-none focus:border-pink-400/60" />
+        <select id="new-category" onchange="toggleMediaStatusField()" class="w-full px-4 py-2.5 rounded-2xl bg-zinc-900 border border-white/15 text-sm text-white focus:outline-none">
+          <option value="college">College</option>
+          <option value="leetcode">LeetCode</option>
+          <option value="projects">Projects</option>
+          <option value="gym">Gym</option>
+          <option value="selfcare">Self-Care</option>
+          <option value="cyclecare">Cycle Comfort</option>
+          <option value="travel">Travel</option>
+          <option value="movies">Movies</option>
+          <option value="books">Books</option>
+        </select>
+        <select id="new-status" class="hidden w-full px-4 py-2.5 rounded-2xl bg-zinc-900 border border-white/15 text-sm text-white focus:outline-none">
+          <option value="want">Want to Watch / Read</option>
+          <option value="progress">Currently Watching / Reading</option>
+          <option value="done">Completed</option>
+        </select>
+      </div>
+      <button onclick="saveNewGoal(event)" class="tactile w-full py-2.5 rounded-2xl bg-gradient-to-r from-pink-400 via-purple-400 to-sky-400 text-black font-medium text-sm">Add to Aura</button>
+    </div>
+  </div>
+
+  <!-- ADD VISION PIC MODAL -->
+  <div id="vision-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-md p-4">
+    <div class="glass w-full max-w-sm rounded-[28px] p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-serif text-2xl text-white">Pin 2027 Vision</h3>
+        <button onclick="closeVisionModal()" class="text-zinc-400 hover:text-white text-sm">✕</button>
+      </div>
+      <div class="space-y-3">
+        <input id="vis-title" type="text" placeholder="e.g. Microsoft Internship, Kyoto Trip" class="w-full px-4 py-2.5 rounded-2xl bg-black/40 border border-white/15 text-sm text-white focus:outline-none focus:border-amber-400/60" />
+        <select id="vis-goal" class="w-full px-4 py-2.5 rounded-2xl bg-zinc-900 border border-white/15 text-sm text-white focus:outline-none">
+          <option value="grind|Grind">Connect to Grind (College/LC/Projects)</option>
+          <option value="wellness|Wellness">Connect to Wellness (Gym/Health)</option>
+          <option value="joy|Joy">Connect to Joy (Travel/Movies/Books)</option>
+        </select>
+        <input id="vis-url" type="text" placeholder="Paste image URL (or upload below)" class="w-full px-4 py-2.5 rounded-2xl bg-black/40 border border-white/15 text-xs text-white focus:outline-none" />
+        <label class="block w-full text-center py-2.5 rounded-2xl border border-dashed border-white/25 text-xs text-zinc-300 cursor-pointer hover:bg-white/5">
+          Upload Photo from Laptop
+          <input id="vis-file" type="file" accept="image/*" class="hidden" onchange="handleVisionFile(event)" />
+        </label>
+        <p id="vis-file-name" class="text-[10px] text-emerald-300 font-mono text-center hidden"></p>
+      </div>
+      <button onclick="saveVisionItem(event)" class="tactile w-full py-2.5 rounded-2xl bg-gradient-to-r from-amber-300 via-pink-300 to-purple-300 text-black font-medium text-sm">Pin to Board</button>
+    </div>
+  </div>
+
+  <!-- App Logic -->
+  <script src="app.js"></script>
+</body>
+</html>
